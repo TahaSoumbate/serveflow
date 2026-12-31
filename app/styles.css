@@ -1,0 +1,79 @@
+@import "tailwindcss";
+body {
+  font:
+    16px/1.55 "DM Sans Variable",
+    sans-serif;
+  background: #faf8f1;
+  color: #20342c;
+}
+h1,
+h2,
+h3,
+strong {
+  font-weight: 700;
+  line-height: 1.15;
+}
+h1 {
+  font-size: clamp(32px, 4vw, 58px);
+}
+h2 {
+  font-size: 30px;
+}
+h3 {
+  font-size: 21px;
+}
+.admin {
+  background: #f3f5f6;
+  min-height: 100vh;
+  color: #1d3034;
+}
+.center {
+  min-height: 90vh;
+  display: grid;
+  place-content: center;
+  padding: 20px;
+  gap: 20px;
+}
+.panel {
+  padding: 30px;
+  background: white;
+  border-radius: 18px;
+  border: 1px solid #ddd;
+  display: grid;
+  gap: 20px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  background: white;
+  color: #172e25;
+  padding: 11px;
+  border: 1px solid #8b988f;
+  border-radius: 8px;
+}
+button,
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #164735;
+  color: white;
+  padding: 12px 21px;
+  border-radius: 30px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:hover,
+.cta:hover {
+  background: #993f21;
+}
+:focus-visible {
+  outline: 3px solid #d87230;
+  outline-offset: 3px;
+}

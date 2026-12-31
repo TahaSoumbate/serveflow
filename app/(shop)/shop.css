@@ -1,0 +1,253 @@
+.shop {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 5%;
+}
+.shop header,
+.shop nav,
+.line,
+.brand,
+.filters,
+.shop small {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 32px);
+  flex-wrap: wrap;
+}
+.shop header,
+.line {
+  justify-content: space-between;
+}
+.shop header {
+  padding: 23px 0;
+  border-bottom: 1px solid #d9d9cb;
+  font-weight: 600;
+}
+.brand,
+.shop h1,
+.shop h2,
+.shop h3 {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-weight: 520;
+  letter-spacing: -0.045em;
+}
+.brand {
+  gap: 10px;
+  font-size: 27px;
+}
+.shop nav a:hover,
+.shop footer a:hover,
+.book {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.shop main {
+  min-height: 65vh;
+  padding: 42px 0 70px;
+}
+.hero,
+.split {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: center;
+  gap: 4%;
+  margin-bottom: 70px;
+}
+.hero h1 {
+  font-size: clamp(68px, 7.8vw, 120px);
+  line-height: 0.99;
+  margin: 28px 0;
+}
+.hero em {
+  color: #af4929;
+}
+.hero p {
+  max-width: 375px;
+  font-size: 18px;
+  margin-bottom: 30px;
+}
+.book {
+  margin-left: 18px;
+  font-weight: 600;
+}
+.shop figure {
+  position: relative;
+}
+.shop img {
+  border-radius: 22px;
+  object-fit: cover;
+}
+.hero img,
+.split img {
+  width: 100%;
+  aspect-ratio: 1.08;
+}
+.hero figcaption {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: #fff9e9;
+  padding: 10px 17px;
+  border-radius: 30px;
+  font-size: 14px;
+}
+.shop small {
+  gap: 7px;
+  font-weight: 600;
+}
+.shop i {
+  background: #468448;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.shop h2 {
+  font-size: clamp(32px, 3.5vw, 56px);
+}
+.dishes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px 22px;
+  margin-top: 26px;
+}
+.dishes img {
+  width: 100%;
+  aspect-ratio: 1.2;
+  transition: transform 0.3s;
+}
+.dishes .line {
+  margin: 16px 0 8px;
+  gap: 6px;
+}
+.dishes b {
+  font-size: 14px;
+}
+.shop p {
+  color: #526154;
+}
+.dishes p {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.filters {
+  margin: 20px 0;
+  gap: 10px;
+}
+.filters a {
+  padding: 8px 16px;
+  border-radius: 32px;
+  border: 1px solid #bbb;
+}
+.filters [aria-current] {
+  background: #20342c;
+  color: white;
+}
+.stack {
+  display: grid;
+  gap: 20px;
+}
+.narrow {
+  max-width: 640px;
+  margin: 30px auto;
+}
+.shop input[type="checkbox"] {
+  width: auto;
+  margin-right: 10px;
+}
+.shop .line button {
+  padding: 8px 14px;
+}
+.shop .line > div {
+  margin-right: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dishes a:hover img {
+    transform: perspective(800px) rotateX(4deg) translateY(-4px);
+  }
+}
+@media (max-width: 950px) {
+  .shop nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .dishes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero,
+  .split {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .hero img {
+    aspect-ratio: 1.6;
+  }
+}
+@media (max-width: 540px) {
+  .brand {
+    font-size: 20px;
+  }
+  .shop .cta {
+    padding: 11px 13px;
+    font-size: 14px;
+  }
+  .shop nav {
+    font-size: 13px;
+  }
+  .dishes {
+    grid-template-columns: 1fr;
+  }
+  .shop main {
+    padding-top: 25px;
+  }
+  .book {
+    display: inline-block;
+    margin: 12px;
+  }
+  .shop header {
+    padding: 14px 0;
+  }
+  .hero {
+    margin-bottom: 35px;
+  }
+  .hero h1 {
+    font-size: 60px;
+  }
+}
+.home-section, #favourites {
+  scroll-margin-top: 32px;
+}
+.home-section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+  margin-top: clamp(48px, 7vw, 105px);
+  overflow-wrap: anywhere;
+}
+.booking-block {
+  padding: clamp(18px, 4vw, 60px);
+  background: #eeeee1;
+  border-radius: 22px;
+}
+.booking-block form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.booking-block input {
+  margin-top: 6px;
+  min-width: 0;
+}
+.booking-block :is(button, [role="status"]) {
+  grid-column: 1 / -1;
+}
+.booking-block [role="status"]:empty {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .home-section { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .booking-block form { grid-template-columns: minmax(0, 1fr); }
+}

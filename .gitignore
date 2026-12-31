@@ -1,0 +1,10 @@
+node_modules
+AGENTS.md
+CLAUDE.md
+storage
+.next
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.log

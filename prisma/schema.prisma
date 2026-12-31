@@ -1,0 +1,512 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String     @id @default(uuid()) @db.Uuid
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  name          String
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  image         String?
+  sessionRows   Session[]
+  accountRows   Account[]
+  userRoleRows  UserRole[]
+  auditLogRows  AuditLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.Uuid
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  accountId             String
+  providerId            String
+  userId                String    @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  identifier String
+  value      String
+  expiresAt  DateTime
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model Business {
+  id                     String               @id @default(uuid()) @db.Uuid
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  slug                   String               @unique
+  name                   String
+  businessSettingsRows   BusinessSettings?
+  roleRows               Role[]
+  rolePermissionRows     RolePermission[]
+  userRoleRows           UserRole[]
+  categoryRows           Category[]
+  productRows            Product[]
+  productOptionRows      ProductOption[]
+  productImageRows       ProductImage[]
+  ingredientRows         Ingredient[]
+  recipeRows             Recipe[]
+  stockMovementRows      StockMovement[]
+  customerRows           Customer[]
+  orderRows              Order[]
+  orderItemRows          OrderItem[]
+  orderStatusHistoryRows OrderStatusHistory[]
+  restaurantTableRows    RestaurantTable[]
+  reservationRows        Reservation[]
+  paymentRows            Payment[]
+  promotionRows          Promotion[]
+  notificationRows       Notification[]
+  auditLogRows           AuditLog[]
+
+  @@map("businesses")
+}
+
+model BusinessSettings {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @unique @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  currency     String  @default("MAD")
+  timezone     String  @default("Africa/Casablanca")
+  pickup       Boolean @default(true)
+  dineIn       Boolean @default(true)
+  reservations Boolean @default(true)
+  hours        Json
+  visit        Json?
+  address      String
+  phone        String
+  email        String
+  description  String
+  logo         String?
+  privacy      String
+  terms        String
+
+  @@map("business_settings")
+}
+
+model Role {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  name               String
+  rolePermissionRows RolePermission[]
+  userRoleRows       UserRole[]
+
+  @@unique([businessId, name])
+  @@unique([businessId, id])
+  @@map("roles")
+}
+
+model Permission {
+  id                 String           @id @default(uuid()) @db.Uuid
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  code               String           @unique
+  rolePermissionRows RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  roleId       String     @db.Uuid
+  role         Role       @relation(fields: [businessId, roleId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  permissionId String     @db.Uuid
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  @@unique([roleId, permissionId])
+  @@unique([businessId, id])
+  @@index([roleId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  userId String  @db.Uuid
+  user   User    @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  roleId String  @db.Uuid
+  role   Role    @relation(fields: [businessId, roleId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  active Boolean @default(true)
+
+  @@unique([businessId, userId])
+  @@unique([businessId, id])
+  @@index([userId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model Category {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  name        String
+  productRows Product[]
+
+  @@unique([businessId, name])
+  @@unique([businessId, id])
+  @@map("categories")
+}
+
+model Product {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  name              String
+  slug              String
+  description       String
+  categoryId        String          @db.Uuid
+  category          Category        @relation(fields: [businessId, categoryId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  price             Decimal         @db.Decimal(12, 2)
+  published         Boolean         @default(false)
+  available         Boolean         @default(true)
+  featured          Boolean         @default(false)
+  minutes           Int
+  productOptionRows ProductOption[]
+  productImageRows  ProductImage[]
+  recipeRows        Recipe[]
+  orderItemRows     OrderItem[]
+
+  @@unique([businessId, slug])
+  @@unique([businessId, id])
+  @@index([categoryId])
+  @@map("products")
+}
+
+model ProductOption {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  productId String  @db.Uuid
+  product   Product @relation(fields: [businessId, productId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  name      String
+  kind      String
+  price     Decimal @db.Decimal(12, 2)
+
+  @@unique([businessId, id])
+  @@index([productId])
+  @@map("product_options")
+}
+
+model ProductImage {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  productId String  @db.Uuid
+  product   Product @relation(fields: [businessId, productId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  url       String
+
+  @@unique([businessId, id])
+  @@index([productId])
+  @@map("product_images")
+}
+
+model Ingredient {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  name              String
+  unit              String
+  stock             Decimal         @db.Decimal(14, 3)
+  minimum           Decimal         @db.Decimal(14, 3)
+  recipeRows        Recipe[]
+  stockMovementRows StockMovement[]
+
+  @@unique([businessId, name])
+  @@unique([businessId, id])
+  @@map("ingredients")
+}
+
+model Recipe {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  productId    String     @db.Uuid
+  product      Product    @relation(fields: [businessId, productId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  ingredientId String     @db.Uuid
+  ingredient   Ingredient @relation(fields: [businessId, ingredientId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  quantity     Decimal    @db.Decimal(14, 3)
+
+  @@unique([productId, ingredientId])
+  @@unique([businessId, id])
+  @@index([productId])
+  @@index([ingredientId])
+  @@map("recipes")
+}
+
+model StockMovement {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  ingredientId String     @db.Uuid
+  ingredient   Ingredient @relation(fields: [businessId, ingredientId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  delta        Decimal    @db.Decimal(14, 3)
+  reason       String
+
+  @@unique([businessId, id])
+  @@index([ingredientId])
+  @@map("stock_movements")
+}
+
+model Customer {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  name            String
+  phone           String
+  email           String?
+  orderRows       Order[]
+  reservationRows Reservation[]
+
+  @@unique([businessId, id])
+  @@index([businessId, phone])
+  @@map("customers")
+}
+
+model Order {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  customerId             String               @db.Uuid
+  customer               Customer             @relation(fields: [businessId, customerId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  reference              String               @unique
+  status                 String               @default("Pending")
+  mode                   String
+  currency               String
+  total                  Decimal              @db.Decimal(12, 2)
+  notes                  String               @default("")
+  archived               Boolean              @default(false)
+  orderItemRows          OrderItem[]
+  orderStatusHistoryRows OrderStatusHistory[]
+  paymentRows            Payment[]
+
+  @@unique([businessId, id])
+  @@index([customerId])
+  @@index([businessId, status, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  orderId   String  @db.Uuid
+  order     Order   @relation(fields: [businessId, orderId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  productId String  @db.Uuid
+  product   Product @relation(fields: [businessId, productId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  name      String
+  quantity  Int
+  price     Decimal @db.Decimal(12, 2)
+  extras    Json
+
+  @@unique([businessId, id])
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  orderId String @db.Uuid
+  order   Order  @relation(fields: [businessId, orderId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  status  String
+
+  @@unique([businessId, id])
+  @@index([orderId])
+  @@map("order_status_histories")
+}
+
+model RestaurantTable {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  name            String
+  capacity        Int
+  reservationRows Reservation[]
+
+  @@unique([businessId, name])
+  @@unique([businessId, id])
+  @@map("restaurant_tables")
+}
+
+model Reservation {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  customerId String          @db.Uuid
+  customer   Customer        @relation(fields: [businessId, customerId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  tableId    String          @db.Uuid
+  table      RestaurantTable @relation(fields: [businessId, tableId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  startsAt   DateTime
+  guests     Int
+  status     String          @default("Pending")
+
+  @@unique([businessId, id])
+  @@index([customerId])
+  @@index([tableId])
+  @@index([businessId, startsAt])
+  @@map("reservations")
+}
+
+model Payment {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  orderId String  @db.Uuid
+  order   Order   @relation(fields: [businessId, orderId], references: [businessId, id], onDelete: Restrict, onUpdate: NoAction)
+  amount  Decimal @db.Decimal(12, 2)
+  method  String
+  status  String
+
+  @@unique([businessId, id])
+  @@index([orderId])
+  @@map("payments")
+}
+
+model Promotion {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  name        String
+  description String
+  published   Boolean  @default(false)
+  startsAt    DateTime
+  endsAt      DateTime
+
+  @@unique([businessId, id])
+  @@map("promotions")
+}
+
+model Notification {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  event       String
+  payload     Json
+  deliveredAt DateTime?
+
+  @@unique([businessId, id])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  businessId String   @db.Uuid
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+
+  actorId String @db.Uuid
+  actor   User   @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  action  String
+  target  String
+
+  @@unique([businessId, id])
+  @@index([actorId])
+  @@map("audit_logs")
+}
