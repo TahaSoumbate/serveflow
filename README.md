@@ -2,6 +2,10 @@
 
 ServeFlow brings guest ordering, reservations, kitchen preparation and staff operations into one restaurant workspace. Customers can follow an order through a private link while staff manage the menu, stock and requests in PostgreSQL.
 
+[Customer website](#customer-website) · [Admin dashboard](#admin-dashboard)
+
+## Run locally
+
 Use Node.js 24 and an empty PostgreSQL database. Configure `.env` using the [setup guide](SETUP.md), then run these commands in PowerShell.
 
 ```powershell
@@ -17,4 +21,12 @@ npm run dev
 
 Open http://localhost:5180. On subsequent starts, run only `npm run dev`.
 
+## Customer website
+
 ![Olive & Ember homepage with house favourites, table reservations, kitchen photography and visitor information](homepage.jpg)
+
+## Admin dashboard
+
+Restaurant staff can check daily sales, follow orders from the kitchen to pickup, and spot low stock. The preview uses sample data.
+
+![ServeFlow admin dashboard showing daily revenue in MAD, order statuses, best sellers and stock alerts](admin-dashboard.png)
